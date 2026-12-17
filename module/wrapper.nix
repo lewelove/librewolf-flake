@@ -6,6 +6,7 @@
   args ? [ ],
   policies ? { },
   userChrome ? null,
+  forward ? false,
   profileDir ? null,
   profileName ? null,
   logOutput ? "discard",
@@ -61,17 +62,19 @@ let
     ${preseed}
     args=(${lib.escapeShellArgs args})
 
-    # --no-remote keeps each instance in its own process. --profile skips
-    # profiles.ini. --class gives the window its own Wayland app id, so the
-    # desktop entry matches the right instance.
-    exec ${browser}/bin/${binary} \
-      --profile "$profile" \
-      --no-remote \
-      --new-instance \
-      --class "${name}" \
-      "''${args[@]}" "$@"${
-        lib.optionalString (logOutput == "discard") " >/dev/null 2>&1"
-      }
+    # --profile skips profiles.ini. --class gives the window its own Wayland
+    # app id, so the desktop entry matches the right instance. --no-remote
+    # keeps each instance in its own process. With forward the call joins the
+    # running process of the same profile instead.
+    flags=(--profile "$profile")
+    ${lib.optionalString (!forward) ''
+      flags+=(--no-remote --new-instance)
+    ''}
+    flags+=(--class "${name}")
+
+    exec ${browser}/bin/${binary} "''${flags[@]}" "''${args[@]}" "$@"${
+      lib.optionalString (logOutput == "discard") " >/dev/null 2>&1"
+    }
   '';
 in
 pkgs.writeShellScriptBin name script

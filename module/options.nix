@@ -101,6 +101,16 @@ in
                 '';
               };
 
+              forward = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = ''
+                  Drop `--no-remote --new-instance` so the call forwards to the
+                  running process of this profile. Use it when several
+                  launchers share one profile.
+                '';
+              };
+
               install = lib.mkOption {
                 type = lib.types.bool;
                 default = true;
@@ -137,7 +147,7 @@ in
 
             config = {
               package = mkBrowser {
-                inherit (config) profileDir logOutput userChrome;
+                inherit (config) profileDir logOutput userChrome forward;
                 name = binaryName name;
                 package = cfg.package;
                 profileName = deriveProfileName name;

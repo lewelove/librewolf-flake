@@ -65,6 +65,10 @@ The wrapper starts the browser with `--profile <dir> --no-remote
 --new-instance --class <binary>`. The `--class` value matches the
 `startupWMClass` of the desktop entry.
 
+With `forward = true` the wrapper drops `--no-remote --new-instance`. The
+call then joins the running process of the same profile, which is what a
+shared web-app instance needs.
+
 ## Options
 
 | option | default | meaning |
@@ -77,6 +81,7 @@ The wrapper starts the browser with `--profile <dir> --no-remote
 | `librewolf.instances.<name>.extensions` | `[ ]` | Extension records with a `policy` field |
 | `librewolf.instances.<name>.extraArgs` | `[ ]` | Extra flags for this instance |
 | `librewolf.instances.<name>.userChrome` | `null` | CSS for the profile `chrome/userChrome.css` |
+| `librewolf.instances.<name>.forward` | `false` | Drop `--no-remote --new-instance` and forward to the running process |
 | `librewolf.instances.<name>.install` | `true` | Add the wrapper to `home.packages` |
 | `librewolf.instances.<name>.desktopEntry` | `true` for the default instance | Render a desktop entry |
 | `librewolf.instances.<name>.logOutput` | `"discard"` | `discard` or `inherit` |
