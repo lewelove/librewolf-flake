@@ -18,7 +18,7 @@ in
         exec = "${instance.binary} %U";
         icon = "librewolf";
         terminal = false;
-        startupWMClass = instance.binary;
+        settings.StartupWMClass = instance.binary;
         categories = [
           "Network"
           "WebBrowser"
