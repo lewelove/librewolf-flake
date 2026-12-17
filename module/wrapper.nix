@@ -5,6 +5,7 @@
   binary ? "librewolf",
   args ? [ ],
   policies ? { },
+  userChrome ? null,
   profileDir ? null,
   profileName ? null,
   logOutput ? "discard",
@@ -32,11 +33,32 @@ let
   # over LibreWolf's own policies.json.
   browser = if policies == { } then package else package.override { extraPolicies = policies; };
 
+  userChromeText =
+    if userChrome == null then
+      null
+    else if builtins.isPath userChrome then
+      builtins.readFile userChrome
+    else
+      userChrome;
+
+  preseed = lib.optionalString (userChromeText != null) ''
+    mkdir -p "$profile/chrome"
+    printf '%s\n' ${lib.escapeShellArg userChromeText} > "$profile/chrome/userChrome.css"
+
+    # Firefox ignores userChrome.css unless this pref is true. Append the line
+    # once and leave the rest of the profile's user.js alone.
+    prefs="$profile/user.js"
+    pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+    if ! ${pkgs.gnugrep}/bin/grep -qxF "$pref" "$prefs" 2>/dev/null; then
+      printf '%s\n' "$pref" >> "$prefs"
+    fi
+  '';
+
   script = ''
     set -euo pipefail
 
     profile="${defaultProfile}"
-
+    ${preseed}
     args=(${lib.escapeShellArgs args})
 
     # --no-remote keeps each instance in its own process. --profile skips

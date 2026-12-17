@@ -89,6 +89,18 @@ in
                 description = "Additional command-line arguments";
               };
 
+              userChrome = lib.mkOption {
+                type = lib.types.nullOr (lib.types.either lib.types.lines lib.types.path);
+                default = null;
+                description = ''
+                  CSS written to `<profile>/chrome/userChrome.css` before the
+                  browser starts. The wrapper also sets
+                  `toolkit.legacyUserProfileCustomizations.stylesheets` in the
+                  profile `user.js`, because Firefox ignores the file without
+                  that pref. Null leaves the profile alone.
+                '';
+              };
+
               install = lib.mkOption {
                 type = lib.types.bool;
                 default = true;
@@ -125,7 +137,7 @@ in
 
             config = {
               package = mkBrowser {
-                inherit (config) profileDir logOutput;
+                inherit (config) profileDir logOutput userChrome;
                 name = binaryName name;
                 package = cfg.package;
                 profileName = deriveProfileName name;

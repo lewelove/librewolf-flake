@@ -16,24 +16,26 @@ merges the `policy` field of each record into the instance's browser policy.
 ```
 
 ```nix
-{ inputs, pkgs, lib, ... }:
-let
-  ublock-origin = inputs.ublock.lib.ublockOrigin {
-    inherit pkgs lib;
-    browser = "firefox";
-  };
-in
+{ inputs, ... }:
 {
   imports = [ inputs.librewolf.nixosModules.default ];
 
   librewolf = {
     enable = true;
 
-    instances.default = {
-      extensions = [ ublock-origin ];
-    };
+    instances.default = { };
 
-    instances.lan = { };
+    instances.local = {
+      # Hide the tab strip, nav bar, bookmarks bar and sidebar. The page
+      # fills the window.
+      userChrome = ''
+        #navigator-toolbox,
+        #sidebar-box,
+        #sidebar-main {
+          visibility: collapse !important;
+        }
+      '';
+    };
   };
 }
 ```
@@ -74,9 +76,21 @@ The wrapper starts the browser with `--profile <dir> --no-remote
 | `librewolf.instances.<name>.profileDir` | `null` | Absolute profile directory |
 | `librewolf.instances.<name>.extensions` | `[ ]` | Extension records with a `policy` field |
 | `librewolf.instances.<name>.extraArgs` | `[ ]` | Extra flags for this instance |
+| `librewolf.instances.<name>.userChrome` | `null` | CSS for the profile `chrome/userChrome.css` |
 | `librewolf.instances.<name>.install` | `true` | Add the wrapper to `home.packages` |
 | `librewolf.instances.<name>.desktopEntry` | `true` for the default instance | Render a desktop entry |
 | `librewolf.instances.<name>.logOutput` | `"discard"` | `discard` or `inherit` |
+
+## userChrome
+
+`userChrome` is CSS text or a path to a CSS file. The wrapper writes it to
+`<profile>/chrome/userChrome.css` before the browser starts and appends
+`toolkit.legacyUserProfileCustomizations.stylesheets = true` to the profile
+`user.js`. Firefox ignores `userChrome.css` without that pref. The wrapper
+adds the pref line once and does not touch other lines in `user.js`.
+
+The CSS file is written on every start, so edits made inside the profile are
+lost on the next launch.
 
 ## Extension records
 
